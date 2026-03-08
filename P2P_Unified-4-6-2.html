@@ -1,0 +1,2123 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#050810">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>P2P - محادثات ومكالمات</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --black: #050810;
+            --deep-navy: #080e1f;
+            --navy: #0d1635;
+            --dark-blue: #0f2057;
+            --mid-blue: #1a3a8f;
+            --blue: #1e50c8;
+            --bright-blue: #2563eb;
+            --light-blue: #3b82f6;
+            --accent: #60a5fa;
+            --glow: #3b82f6;
+            --text-primary: #e8f0ff;
+            --text-secondary: #94afd4;
+            --border: rgba(59,130,246,0.2);
+            --border-bright: rgba(59,130,246,0.5);
+            --glass: rgba(13,22,53,0.8);
+            --glass-light: rgba(26,58,143,0.15);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: var(--black);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        /* Animated background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: 
+                radial-gradient(ellipse 60% 40% at 20% 30%, rgba(30,80,200,0.12) 0%, transparent 60%),
+                radial-gradient(ellipse 50% 60% at 80% 70%, rgba(10,20,80,0.18) 0%, transparent 55%),
+                radial-gradient(ellipse 40% 50% at 50% 50%, rgba(5,15,50,0.08) 0%, transparent 70%);
+            animation: bgShift 20s ease-in-out infinite alternate;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes bgShift {
+            0% { transform: translate(0,0) rotate(0deg); }
+            100% { transform: translate(2%,2%) rotate(1deg); }
+        }
+
+        /* Grid lines background */
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-image:
+                linear-gradient(rgba(59,130,246,0.04) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(59,130,246,0.04) 1px, transparent 1px);
+            background-size: 60px 60px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .app-wrapper {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 1300px;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 12px;
+            gap: 10px;
+        }
+
+        /* ─── TOP BAR ─── */
+        .top-bar {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 12px 20px;
+            backdrop-filter: blur(20px);
+            flex-shrink: 0;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo-icon {
+            width: 38px;
+            height: 38px;
+            background: linear-gradient(135deg, var(--mid-blue), var(--bright-blue));
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            box-shadow: 0 0 15px rgba(59,130,246,0.4);
+        }
+
+        .logo-text {
+            font-size: 18px;
+            font-weight: 900;
+            color: var(--text-primary);
+            letter-spacing: -0.5px;
+        }
+
+        .logo-text span { color: var(--accent); }
+
+        .id-section {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex: 1;
+            justify-content: center;
+        }
+
+        .id-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+
+        .id-box {
+            background: rgba(30,80,200,0.15);
+            border: 1px solid var(--border-bright);
+            border-radius: 8px;
+            padding: 7px 16px;
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--accent);
+            letter-spacing: 1px;
+            min-width: 150px;
+            text-align: center;
+        }
+
+        .copy-btn {
+            background: rgba(30,80,200,0.25);
+            border: 1px solid var(--border-bright);
+            color: var(--accent);
+            padding: 7px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-family: 'Cairo', sans-serif;
+            transition: all 0.2s;
+        }
+
+        .copy-btn:hover {
+            background: var(--mid-blue);
+            box-shadow: 0 0 10px rgba(59,130,246,0.3);
+        }
+
+        .status-dot {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: var(--text-secondary);
+            white-space: nowrap;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #f59e0b;
+        }
+
+        .dot.online { 
+            background: #22c55e;
+            box-shadow: 0 0 8px #22c55e;
+            animation: dotPulse 2s infinite;
+        }
+
+        .dot.error { background: #ef4444; }
+
+        @keyframes dotPulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /* ─── TABS ─── */
+        .tabs {
+            display: flex;
+            gap: 4px;
+            background: rgba(5,8,16,0.8);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 4px;
+        }
+
+        .tab-btn {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 8px;
+            background: transparent;
+            color: var(--text-secondary);
+            font-family: 'Cairo', sans-serif;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, var(--dark-blue), var(--mid-blue));
+            color: white;
+            box-shadow: 0 0 15px rgba(30,80,200,0.4);
+        }
+
+        .tab-btn:hover:not(.active) {
+            background: var(--glass-light);
+            color: var(--text-primary);
+        }
+
+        /* ─── MAIN CONTENT ─── */
+        .main-content {
+            flex: 1;
+            display: flex;
+            gap: 10px;
+            min-height: 0;
+        }
+
+        /* ─── PANELS ─── */
+        .panel {
+            display: none;
+            width: 100%;
+            height: 100%;
+            gap: 10px;
+        }
+
+        .panel.active {
+            display: flex;
+        }
+
+        /* ─── SIDEBAR LIST ─── */
+        .sidebar-list {
+            width: 230px;
+            flex-shrink: 0;
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            backdrop-filter: blur(20px);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .sidebar-title {
+            padding: 14px 16px;
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .list-body {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+        }
+
+        .list-body::-webkit-scrollbar { width: 4px; }
+        .list-body::-webkit-scrollbar-track { background: transparent; }
+        .list-body::-webkit-scrollbar-thumb { background: var(--mid-blue); border-radius: 2px; }
+
+        .list-item {
+            background: rgba(13,22,53,0.6);
+            border: 1px solid var(--border);
+            padding: 10px 12px;
+            border-radius: 10px;
+            margin-bottom: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .list-item:hover { border-color: var(--border-bright); background: var(--glass-light); }
+
+        .list-item.active {
+            background: linear-gradient(135deg, rgba(26,58,143,0.6), rgba(30,80,200,0.4));
+            border-color: var(--blue);
+            box-shadow: 0 0 10px rgba(30,80,200,0.2);
+        }
+
+        .list-item.calling {
+            border-color: #22c55e;
+            animation: callPulse 1.5s infinite;
+        }
+
+        @keyframes callPulse {
+            0%, 100% { box-shadow: 0 0 5px rgba(34,197,94,0.3); }
+            50% { box-shadow: 0 0 15px rgba(34,197,94,0.6); }
+        }
+
+        .item-name {
+            font-size: 12px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 2px;
+        }
+
+        .item-sub {
+            font-size: 10px;
+            color: var(--text-secondary);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .item-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            cursor: pointer;
+        }
+
+        .list-item.long-press-active {
+            transform: scale(0.97);
+            border-color: var(--accent);
+            box-shadow: 0 0 14px rgba(96,165,250,0.4);
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+
+        .empty-list {
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 12px;
+            padding: 30px 10px;
+        }
+
+        /* ─── CONNECT BAR ─── */
+        .connect-bar {
+            padding: 10px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 6px;
+        }
+
+        .connect-input {
+            flex: 1;
+            background: rgba(5,8,16,0.8);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 8px 10px;
+            font-size: 12px;
+            font-family: 'Cairo', sans-serif;
+            color: var(--text-primary);
+            transition: all 0.2s;
+        }
+
+        .connect-input::placeholder { color: var(--text-secondary); }
+        .connect-input:focus { outline: none; border-color: var(--border-bright); box-shadow: 0 0 8px rgba(59,130,246,0.2); }
+
+        .go-btn {
+            background: linear-gradient(135deg, var(--dark-blue), var(--mid-blue));
+            border: 1px solid var(--border-bright);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            font-size: 12px;
+            font-weight: 700;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .go-btn:hover { box-shadow: 0 0 12px rgba(30,80,200,0.5); }
+        .go-btn.green { background: linear-gradient(135deg, #064e3b, #047857); border-color: #10b981; }
+        .go-btn.red { background: linear-gradient(135deg, #7f1d1d, #991b1b); border-color: #ef4444; }
+
+        /* ─── CHAT SECTION ─── */
+        .chat-section {
+            flex: 1;
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            backdrop-filter: blur(20px);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            padding: 14px 18px;
+            border-bottom: 1px solid var(--border);
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .messages-area {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .messages-area::-webkit-scrollbar { width: 4px; }
+        .messages-area::-webkit-scrollbar-track { background: transparent; }
+        .messages-area::-webkit-scrollbar-thumb { background: var(--mid-blue); border-radius: 2px; }
+
+        .empty-chat {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            gap: 12px;
+        }
+
+        .empty-chat .big-icon { font-size: 52px; opacity: 0.5; }
+        .empty-chat h3 { font-size: 16px; color: var(--text-primary); }
+        .empty-chat p { font-size: 12px; }
+
+        .message {
+            display: flex;
+            animation: msgIn 0.25s ease;
+        }
+
+        @keyframes msgIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.sent { justify-content: flex-end; }
+        .message.received { justify-content: flex-start; }
+
+        .bubble {
+            max-width: 65%;
+            padding: 10px 14px;
+            border-radius: 14px;
+            font-size: 13px;
+            line-height: 1.5;
+            word-break: break-word;
+        }
+
+        .message.sent .bubble {
+            background: linear-gradient(135deg, var(--dark-blue) 0%, var(--mid-blue) 100%);
+            border: 1px solid rgba(59,130,246,0.3);
+            color: var(--text-primary);
+            border-bottom-left-radius: 4px;
+        }
+
+        .message.received .bubble {
+            background: rgba(13,22,53,0.9);
+            border: 1px solid var(--border);
+            color: var(--text-primary);
+            border-bottom-right-radius: 4px;
+        }
+
+        .msg-time {
+            font-size: 10px;
+            color: var(--text-secondary);
+            margin-top: 4px;
+            opacity: 0.7;
+        }
+
+        .system-msg {
+            text-align: center;
+            font-size: 11px;
+            color: var(--text-secondary);
+            font-style: italic;
+        }
+
+        .file-attach {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(0,0,0,0.2);
+            padding: 8px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 4px;
+        }
+
+        .file-attach:hover { background: rgba(0,0,0,0.35); }
+        .file-icon { font-size: 20px; }
+        .file-name { font-size: 12px; font-weight: 700; }
+        .file-size { font-size: 10px; opacity: 0.6; }
+
+        .msg-input-bar {
+            padding: 12px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 8px;
+        }
+
+        .msg-input {
+            flex: 1;
+            background: rgba(5,8,16,0.8);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 10px 16px;
+            font-size: 13px;
+            font-family: 'Cairo', sans-serif;
+            color: var(--text-primary);
+            transition: all 0.2s;
+        }
+
+        .msg-input::placeholder { color: var(--text-secondary); }
+        .msg-input:focus { outline: none; border-color: var(--border-bright); }
+        .msg-input:disabled { opacity: 0.4; }
+
+        .send-btn {
+            background: linear-gradient(135deg, var(--dark-blue), var(--mid-blue));
+            border: 1px solid var(--border-bright);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-family: 'Cairo', sans-serif;
+            font-size: 13px;
+            font-weight: 700;
+            transition: all 0.2s;
+        }
+
+        .send-btn:hover:not(:disabled) { box-shadow: 0 0 12px rgba(30,80,200,0.5); }
+        .send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+        .file-btn {
+            background: rgba(13,22,53,0.8);
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            padding: 10px 12px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .file-btn:hover:not(:disabled) { border-color: var(--border-bright); color: var(--accent); }
+        .file-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        input[type="file"] { display: none; }
+
+        /* ─── VIDEO SECTION ─── */
+        .video-section {
+            flex: 1;
+            background: #020408;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            overflow: hidden;
+            display: flex;
+            position: relative;
+        }
+
+        .remote-video-wrap {
+            flex: 1;
+            background: #000;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #remoteVideo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: none;
+        }
+
+        .empty-video {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            color: var(--text-secondary);
+        }
+
+        .empty-video .big-icon { font-size: 64px; opacity: 0.4; }
+        .empty-video h3 { font-size: 18px; color: var(--text-primary); }
+        .empty-video p { font-size: 13px; }
+
+        #localVideoWrap {
+            position: absolute;
+            bottom: 80px;
+            left: 20px;
+            width: 200px;
+            height: 140px;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 2px solid var(--blue);
+            box-shadow: 0 0 20px rgba(30,80,200,0.5);
+            display: none;
+            z-index: 10;
+        }
+
+        #localVideo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .video-label {
+            position: absolute;
+            top: 8px;
+            right: 10px;
+            background: rgba(0,0,0,0.6);
+            color: white;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        .local-label {
+            position: absolute;
+            bottom: 4px;
+            right: 4px;
+            background: rgba(0,0,0,0.6);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-family: 'Cairo', sans-serif;
+            z-index: 11;
+        }
+
+        .video-controls {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: none;
+            gap: 12px;
+            z-index: 20;
+        }
+
+        .ctrl-btn {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .ctrl-btn:hover { transform: scale(1.1); }
+        .ctrl-btn.mic { background: #065f46; color: white; border: 2px solid #10b981; }
+        .ctrl-btn.mic.muted { background: #7f1d1d; border-color: #ef4444; }
+        .ctrl-btn.cam { background: #1e3a8a; color: white; border: 2px solid var(--blue); }
+        .ctrl-btn.cam.off { background: #7f1d1d; border-color: #ef4444; }
+        .ctrl-btn.end-call {
+            width: 56px;
+            height: 56px;
+            background: #991b1b;
+            border: 2px solid #ef4444;
+            color: white;
+            font-size: 22px;
+            box-shadow: 0 0 15px rgba(239,68,68,0.4);
+        }
+
+        /* ─── INCOMING CALL MODAL ─── */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            z-index: 1000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(8px);
+        }
+
+        .modal-overlay.active { display: flex; }
+
+        .incoming-card {
+            background: linear-gradient(145deg, var(--deep-navy), var(--navy));
+            border: 1px solid var(--border-bright);
+            border-radius: 24px;
+            padding: 40px;
+            text-align: center;
+            max-width: 360px;
+            width: 90%;
+            box-shadow: 0 0 40px rgba(30,80,200,0.3);
+        }
+
+        .ring-anim {
+            font-size: 64px;
+            animation: ring 1s infinite;
+            display: block;
+            margin-bottom: 16px;
+        }
+
+        @keyframes ring {
+            0%, 100% { transform: rotate(-10deg); }
+            50% { transform: rotate(10deg); }
+        }
+
+        .incoming-card h2 { font-size: 20px; color: var(--text-primary); margin-bottom: 8px; }
+        .caller-display { font-size: 22px; font-weight: 900; color: var(--accent); margin: 16px 0; }
+
+        .call-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .call-actions button {
+            flex: 1;
+            padding: 14px;
+            border-radius: 12px;
+            font-family: 'Cairo', sans-serif;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+        }
+
+        .accept-btn { background: linear-gradient(135deg, #064e3b, #047857); color: white; }
+        .accept-btn:hover { box-shadow: 0 0 15px rgba(16,185,129,0.5); }
+        .reject-btn { background: linear-gradient(135deg, #7f1d1d, #991b1b); color: white; }
+        .reject-btn:hover { box-shadow: 0 0 15px rgba(239,68,68,0.5); }
+
+        /* ─── PHONE REGISTRATION MODAL ─── */
+        .phone-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(5,8,16,0.97);
+            z-index: 2000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(12px);
+        }
+
+        .phone-card {
+            background: linear-gradient(145deg, var(--deep-navy), var(--navy));
+            border: 1px solid var(--border-bright);
+            border-radius: 28px;
+            padding: 48px 40px;
+            text-align: center;
+            max-width: 420px;
+            width: 92%;
+            box-shadow: 0 0 60px rgba(30,80,200,0.3), 0 0 120px rgba(30,80,200,0.1);
+        }
+
+        .phone-logo {
+            font-size: 56px;
+            margin-bottom: 16px;
+            display: block;
+        }
+
+        .phone-card h1 {
+            font-size: 26px;
+            font-weight: 900;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .phone-card h1 span { color: var(--accent); }
+
+        .phone-card p {
+            font-size: 14px;
+            color: var(--text-secondary);
+            margin-bottom: 32px;
+            line-height: 1.7;
+        }
+
+        .phone-step { display: none; }
+        .phone-step.active { display: block; }
+
+        .phone-input-wrap {
+            display: flex;
+            align-items: center;
+            background: rgba(5,8,16,0.8);
+            border: 1.5px solid var(--border-bright);
+            border-radius: 14px;
+            padding: 4px 4px 4px 16px;
+            margin-bottom: 16px;
+            transition: all 0.2s;
+            direction: ltr;
+        }
+
+        .phone-input-wrap:focus-within {
+            border-color: var(--accent);
+            box-shadow: 0 0 16px rgba(59,130,246,0.3);
+        }
+
+        .phone-flag {
+            font-size: 20px;
+            margin-left: 8px;
+        }
+
+        .phone-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            font-family: 'Cairo', sans-serif;
+            font-size: 18px;
+            font-weight: 700;
+            color: var(--text-primary);
+            padding: 12px 0;
+            letter-spacing: 2px;
+            direction: ltr;
+            text-align: center;
+        }
+
+        .phone-input::placeholder {
+            color: rgba(148,175,212,0.4);
+            letter-spacing: 1px;
+            font-weight: 400;
+            font-size: 15px;
+        }
+
+        .phone-hint {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 24px;
+        }
+
+        .phone-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--dark-blue), var(--mid-blue));
+            border: 1px solid var(--border-bright);
+            border-radius: 14px;
+            color: white;
+            font-family: 'Cairo', sans-serif;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 12px;
+        }
+
+        .phone-btn:hover {
+            box-shadow: 0 0 20px rgba(30,80,200,0.6);
+            transform: translateY(-1px);
+        }
+
+        .phone-btn.confirm {
+            background: linear-gradient(135deg, #064e3b, #047857);
+            border-color: #10b981;
+        }
+
+        .phone-btn.confirm:hover {
+            box-shadow: 0 0 20px rgba(16,185,129,0.5);
+        }
+
+        .phone-btn.back-link {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-size: 14px;
+            padding: 12px;
+        }
+
+        .confirm-display {
+            font-size: 28px;
+            font-weight: 900;
+            color: var(--accent);
+            background: rgba(30,80,200,0.15);
+            border: 1px solid var(--border-bright);
+            border-radius: 12px;
+            padding: 16px;
+            margin: 20px 0;
+            letter-spacing: 3px;
+            direction: ltr;
+        }
+
+        /* ─── MOBILE SAFE AREA FIX ─── */
+        @supports (padding-top: env(safe-area-inset-top)) {
+            .app-wrapper {
+                padding-top: max(12px, env(safe-area-inset-top));
+                padding-bottom: max(12px, env(safe-area-inset-bottom));
+                padding-left: max(12px, env(safe-area-inset-left));
+                padding-right: max(12px, env(safe-area-inset-right));
+            }
+            @media (max-width: 640px) {
+                .top-bar {
+                    padding-top: max(10px, env(safe-area-inset-top));
+                }
+            }
+        }
+
+        /* Force browser chrome / status bar stays bright on mobile */
+        html {
+            background-color: #050810;
+        }
+
+        /* ─── TOAST ─── */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: var(--navy);
+            border: 1px solid var(--border-bright);
+            color: var(--text-primary);
+            padding: 10px 24px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-family: 'Cairo', sans-serif;
+            transition: transform 0.3s ease;
+            z-index: 999;
+            box-shadow: 0 0 20px rgba(30,80,200,0.3);
+        }
+
+        .toast.show { transform: translateX(-50%) translateY(0); }
+
+        /* Scrollbar for sidebar */
+        .sidebar-list::-webkit-scrollbar { width: 4px; }
+
+        /* ─── MOBILE CONNECT BAR (chat) ─── */
+        .mobile-connect-bar {
+            display: none;
+        }
+
+        /* ─── MOBILE BACK BUTTON ─── */
+        .back-btn {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--accent);
+            font-size: 18px;
+            cursor: pointer;
+            padding: 0 8px 0 0;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        /* ─── MOBILE SIDEBAR OVERLAY ─── */
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: transparent;
+            z-index: 100;
+        }
+
+        .sidebar-overlay.active { display: block; }
+
+        /* ════════════════════════════════
+           TABLET  ≤ 900px
+        ════════════════════════════════ */
+        @media (max-width: 900px) {
+            .app-wrapper { padding: 8px; gap: 8px; }
+            .sidebar-list { width: 200px; }
+            .id-box { min-width: 120px; font-size: 12px; }
+            .logo-text { font-size: 16px; }
+        }
+
+        /* ════════════════════════════════
+           MOBILE  ≤ 640px
+        ════════════════════════════════ */
+        @media (max-width: 640px) {
+            body { overflow: auto; }
+
+            .app-wrapper {
+                padding: 0;
+                gap: 0;
+                height: 100dvh;
+                height: 100vh;
+            }
+
+            /* ── TOP BAR ── */
+            .top-bar {
+                border-radius: 0;
+                padding: 10px 14px;
+                gap: 10px;
+                flex-wrap: nowrap;
+                border-left: none;
+                border-right: none;
+                border-top: none;
+            }
+
+            .logo-text { display: none; }
+
+            .id-section {
+                flex: 1;
+                gap: 6px;
+                justify-content: flex-start;
+            }
+
+            .id-label { display: none; }
+
+            .id-box {
+                min-width: 0;
+                flex: 1;
+                font-size: 11px;
+                padding: 6px 10px;
+                letter-spacing: 0.5px;
+            }
+
+            .copy-btn { padding: 6px 10px; font-size: 12px; }
+
+            .status-dot span { display: none; }
+
+            /* ── TABS ── */
+            .tabs { padding: 3px; }
+            .tab-btn { padding: 7px 14px; font-size: 12px; }
+
+            /* ── MAIN ── */
+            .main-content {
+                flex: 1;
+                min-height: 0;
+                overflow: hidden;
+            }
+
+            /* ── PANELS ── */
+            .panel.active {
+                flex-direction: column;
+                overflow: hidden;
+                height: 100%;
+            }
+
+            /* ── SIDEBAR: hidden by default, slides in as overlay ── */
+            .sidebar-list {
+                position: fixed;
+                top: 0;
+                right: -100%;
+                width: 80%;
+                max-width: 300px;
+                height: 100%;
+                border-radius: 0;
+                z-index: 200;
+                transition: right 0.3s ease;
+                border: none;
+                border-left: 1px solid var(--border-bright);
+            }
+
+            .sidebar-list.open {
+                right: 0;
+            }
+
+            .mobile-connect-bar {
+                display: flex;
+                gap: 8px;
+                padding: 8px 12px 10px;
+                border-bottom: 1px solid var(--border);
+                background: rgba(5,8,16,0.6);
+            }
+
+            .mobile-connect-bar .connect-input {
+                flex: 1;
+                font-size: 13px;
+                padding: 9px 12px;
+            }
+
+            .mobile-connect-bar .go-btn {
+                font-size: 12px;
+                padding: 9px 14px;
+                white-space: nowrap;
+            }
+
+            /* ── CHAT AREA fills full width on mobile ── */
+            .chat-section {
+                flex: 1;
+                border-radius: 0;
+                border-left: none;
+                border-right: none;
+                border-bottom: none;
+                min-height: 0;
+            }
+
+            .chat-header {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                padding: 12px 14px;
+            }
+
+            .back-btn { display: block; }
+
+            .menu-btn {
+                margin-right: auto;
+                background: rgba(30,80,200,0.2);
+                border: 1px solid var(--border-bright);
+                color: var(--accent);
+                padding: 5px 10px;
+                border-radius: 8px;
+                cursor: pointer;
+                font-size: 16px;
+                font-family: 'Cairo', sans-serif;
+            }
+
+            .messages-area { padding: 12px; }
+
+            .bubble { max-width: 80%; font-size: 14px; }
+
+            .msg-input-bar { padding: 10px; gap: 6px; }
+
+            .msg-input { font-size: 14px; padding: 10px 14px; }
+
+            .send-btn { padding: 10px 16px; font-size: 13px; }
+
+            /* ── VIDEO AREA ── */
+            .video-section {
+                flex: 1;
+                border-radius: 0;
+                border-left: none;
+                border-right: none;
+                border-bottom: none;
+                min-height: 0;
+            }
+
+            #localVideoWrap {
+                width: 110px;
+                height: 80px;
+                bottom: 75px;
+                left: 10px;
+            }
+
+            .video-controls { bottom: 14px; gap: 10px; }
+
+            .ctrl-btn { width: 44px; height: 44px; font-size: 16px; }
+            .ctrl-btn.end-call { width: 52px; height: 52px; font-size: 20px; }
+
+            /* ── connect bar in sidebar ── */
+            .connect-bar { padding: 10px; }
+            .connect-input { font-size: 13px; }
+
+            /* ── incoming modal ── */
+            .incoming-card { padding: 28px 20px; }
+        }
+
+        /* ════════════════════════════════
+           VERY SMALL  ≤ 380px
+        ════════════════════════════════ */
+        @media (max-width: 380px) {
+            .tab-btn { padding: 6px 10px; font-size: 11px; }
+            .id-box { font-size: 10px; }
+            .bubble { max-width: 88%; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-wrapper">
+
+    <!-- TOP BAR -->
+    <div class="top-bar">
+        <div class="logo">
+            <div class="logo-icon">⚡</div>
+            <div class="logo-text">P2P<span>Link</span></div>
+        </div>
+
+        <div class="id-section">
+            <span class="id-label">معرّفك:</span>
+            <div class="id-box" id="myId">جاري التحميل...</div>
+            <button class="copy-btn" onclick="copyMyId()">📋 نسخ</button>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('chat')" id="tabChat">💬 محادثة</button>
+            <button class="tab-btn" onclick="switchTab('video')" id="tabVideo">🎥 فيديو</button>
+        </div>
+
+        <div class="status-dot">
+            <div class="dot" id="statusDot"></div>
+            <span id="statusText">جاري الاتصال...</span>
+        </div>
+    </div>
+
+    <!-- MAIN -->
+    <div class="main-content">
+
+        <!-- ═══ CHAT PANEL ═══ -->
+        <div class="panel active" id="panelChat">
+            <!-- Sidebar -->
+            <div class="sidebar-list" id="chatSidebar">
+                <div class="sidebar-title">💬 المحادثات</div>
+                <div class="list-body" id="chatsList">
+                    <div class="empty-list">لا توجد محادثات بعد</div>
+                </div>
+                <div class="connect-bar">
+                    <input class="connect-input" id="chatConnectInput" placeholder="أدخل المعرّف...">
+                    <button class="go-btn" onclick="connectToPeer()">اتصال</button>
+                </div>
+            </div>
+
+            <!-- Chat area -->
+            <div class="chat-section">
+                <div class="chat-header" id="chatHeader">
+                    <button class="back-btn" onclick="showChatList()">☰</button>
+                    <span id="chatHeaderText">اختر محادثة أو ابدأ جديدة</span>
+                </div>
+                <!-- Mobile-only connect bar -->
+                <div class="mobile-connect-bar" id="mobileChatConnectBar">
+                    <input class="connect-input mobile-ci" id="mobileChatInput" placeholder="📋 الصق معرّف الشخص هنا...">
+                    <button class="go-btn" onclick="connectToPeerMobile()">اتصال 🔗</button>
+                </div>
+                <div class="messages-area" id="messagesArea">
+                    <div class="empty-chat">
+                        <div class="big-icon">💬</div>
+                        <h3>ابدأ محادثة</h3>
+                        <p>أدخل معرّف الشخص في الجانب الأيسر</p>
+                    </div>
+                </div>
+                <div class="msg-input-bar">
+                    <input type="file" id="fileInput" onchange="sendFile()">
+                    <button class="file-btn" id="fileBtn" disabled onclick="document.getElementById('fileInput').click()">📎</button>
+                    <input class="msg-input" id="messageInput" placeholder="اكتب رسالتك..." disabled inputmode="text" enterkeyhint="send">
+                    <button class="send-btn" id="sendBtn" disabled onclick="sendMessage()">إرسال ✈️</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ═══ VIDEO PANEL ═══ -->
+        <div class="panel" id="panelVideo">
+            <!-- Sidebar -->
+            <div class="sidebar-list" id="videoSidebar">
+                <div class="sidebar-title">📞 المكالمات</div>
+                <div class="list-body" id="callsList">
+                    <div class="empty-list">لا توجد مكالمات بعد</div>
+                </div>
+                <div class="connect-bar">
+                    <input class="connect-input" id="videoConnectInput" placeholder="أدخل المعرّف...">
+                    <button class="go-btn green" onclick="startCall()">📞 اتصال</button>
+                </div>
+            </div>
+
+            <!-- Video area -->
+            <div class="video-section">
+                <!-- Mobile connect bar (only shows on mobile) -->
+                <div id="mobileVideoBar" style="display:none; position:absolute; top:12px; left:50%; transform:translateX(-50%); z-index:30; gap:8px; background:rgba(5,8,16,0.85); border:1px solid var(--border-bright); border-radius:12px; padding:8px 10px; width:calc(100% - 24px); max-width:400px;">
+                    <div style="display:flex; gap:8px;">
+                        <input class="connect-input" id="mobileVideoInput" placeholder="أدخل المعرّف للاتصال..." style="flex:1; font-size:13px;">
+                        <button class="go-btn green" onclick="startCallMobile()" style="white-space:nowrap;">📞</button>
+                        <button class="go-btn" onclick="showVideoList()" style="white-space:nowrap;">☰</button>
+                    </div>
+                </div>
+                <div class="remote-video-wrap">
+                    <video id="remoteVideo" autoplay playsinline></video>
+                    <div class="empty-video" id="emptyVideoState">
+                        <div class="big-icon">📹</div>
+                        <h3>لا توجد مكالمة نشطة</h3>
+                        <p>أدخل معرّف الشخص وابدأ المكالمة</p>
+                    </div>
+                    <div class="video-label" id="remoteLabel" style="display:none;">المتصل</div>
+                </div>
+
+                <div id="localVideoWrap">
+                    <video id="localVideo" autoplay muted playsinline></video>
+                    <div class="local-label">أنت</div>
+                </div>
+
+                <div class="video-controls" id="videoControls">
+                    <button class="ctrl-btn mic" id="micBtn" onclick="toggleMic()">🎤</button>
+                    <button class="ctrl-btn end-call" onclick="endCall()">📵</button>
+                    <button class="ctrl-btn cam" id="camBtn" onclick="toggleCam()">📹</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Mobile sidebar overlay -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebars()"></div>
+<div class="modal-overlay" id="incomingModal">
+    <div class="incoming-card">
+        <span class="ring-anim">📞</span>
+        <h2>مكالمة واردة</h2>
+        <div class="caller-display" id="callerDisplay"></div>
+        <div class="call-actions">
+            <button class="reject-btn" onclick="rejectCall()">❌ رفض</button>
+            <button class="accept-btn" onclick="acceptCall()">✅ قبول</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Phone Registration Modal -->
+<div class="phone-overlay" id="phoneModal">
+    <div class="phone-card">
+        <span class="phone-logo">⚡</span>
+        <h1>P2P<span>Link</span></h1>
+
+        <!-- Step 1: Enter phone -->
+        <div class="phone-step active" id="phoneStep1">
+            <p>أدخل رقم هاتفك ليكون معرّفك الدائم<br>على الشبكة — لن تتمكن من تغييره لاحقاً</p>
+            <div class="phone-input-wrap">
+                <span class="phone-flag">📱</span>
+                <input
+                    class="phone-input"
+                    id="phoneInput"
+                    type="tel"
+                    placeholder="01XXXXXXXXX"
+                    maxlength="15"
+                    inputmode="tel"
+                    autocomplete="tel"
+                >
+            </div>
+            <div class="phone-hint">مثال: 01012345678 أو +201012345678</div>
+            <button class="phone-btn" onclick="phoneNext()">التالي ←</button>
+        </div>
+
+        <!-- Step 2: Confirm phone -->
+        <div class="phone-step" id="phoneStep2">
+            <p>تأكّد أن رقمك صحيح قبل المتابعة<br><strong style="color:#ef4444;">لن تستطيع تغيير الرقم بعد التأكيد</strong></p>
+            <div class="confirm-display" id="confirmDisplay"></div>
+            <button class="phone-btn confirm" onclick="phoneConfirm()">✅ تأكيد الرقم والدخول</button>
+            <button class="phone-btn back-link" onclick="phoneBack()">← تعديل الرقم</button>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.2/dist/peerjs.min.js"></script>
+<script>
+// ══════════════════════════════════════════════
+//  SHARED STATE
+// ══════════════════════════════════════════════
+let peer = null;
+let myId = null;
+let db = null;
+
+// Chat
+let chatConnections = {};
+let currentChat = null;
+
+// Video
+let currentCall = null;
+let localStream = null;
+let incomingCall = null;
+let calls = {};
+let isMicMuted = false;
+let isCamOff = false;
+
+// ══════════════════════════════════════════════
+//  TABS
+// ══════════════════════════════════════════════
+function switchTab(tab) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('panel' + tab.charAt(0).toUpperCase() + tab.slice(1)).classList.add('active');
+    document.getElementById('tab' + tab.charAt(0).toUpperCase() + tab.slice(1)).classList.add('active');
+}
+
+// ══════════════════════════════════════════════
+//  ID & UTILS
+// ══════════════════════════════════════════════
+// ══════════════════════════════════════════════
+//  PHONE REGISTRATION
+// ══════════════════════════════════════════════
+let pendingPhone = '';
+
+function phoneNext() {
+    const raw = document.getElementById('phoneInput').value.trim();
+    // Normalize: keep digits only (and leading +)
+    const phone = raw.replace(/[^\d+]/g, '');
+    if (phone.length < 7) {
+        showToast('⚠️ أدخل رقم هاتف صحيح');
+        return;
+    }
+    pendingPhone = phone;
+    document.getElementById('confirmDisplay').textContent = phone;
+    document.getElementById('phoneStep1').classList.remove('active');
+    document.getElementById('phoneStep2').classList.add('active');
+}
+
+function phoneBack() {
+    document.getElementById('phoneStep2').classList.remove('active');
+    document.getElementById('phoneStep1').classList.add('active');
+}
+
+async function phoneConfirm() {
+    const tx = db.transaction(['settings'], 'readwrite');
+    tx.objectStore('settings').put({ key: 'myId', value: pendingPhone });
+    tx.oncomplete = async () => {
+        document.getElementById('phoneModal').style.display = 'none';
+        await initPeer(pendingPhone);
+    };
+}
+
+function copyMyId() {
+    navigator.clipboard.writeText(myId).then(() => showToast('✅ تم نسخ رقمك: ' + myId));
+}
+
+function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+function setStatus(type, text) {
+    const dot = document.getElementById('statusDot');
+    const txt = document.getElementById('statusText');
+    dot.className = 'dot ' + type;
+    txt.textContent = text;
+}
+
+// ══════════════════════════════════════════════
+//  INDEXEDDB - single unified DB
+// ══════════════════════════════════════════════
+async function initDB() {
+    return new Promise((resolve) => {
+        const req = indexedDB.open('P2PUnified', 3);
+
+        req.onsuccess = () => { db = req.result; resolve(); };
+
+        req.onupgradeneeded = (e) => {
+            const d = e.target.result;
+            if (!d.objectStoreNames.contains('settings'))
+                d.createObjectStore('settings', { keyPath: 'key' });
+            if (!d.objectStoreNames.contains('messages')) {
+                const s = d.createObjectStore('messages', { keyPath: 'id', autoIncrement: true });
+                s.createIndex('chatId', 'chatId');
+            }
+            if (!d.objectStoreNames.contains('chats'))
+                d.createObjectStore('chats', { keyPath: 'id' });
+            if (!d.objectStoreNames.contains('calls'))
+                d.createObjectStore('calls', { keyPath: 'id' });
+        };
+    });
+}
+
+// يجيب الـ ID من P2PChat أو P2PVideo القديمين لو موجودين
+async function migrateOldId() {
+    for (const dbName of ['P2PChat', 'P2PVideo']) {
+        try {
+            const id = await new Promise((resolve, reject) => {
+                const r = indexedDB.open(dbName);
+                r.onerror = () => reject();
+                r.onsuccess = () => {
+                    const old = r.result;
+                    if (!old.objectStoreNames.contains('settings')) { old.close(); reject(); return; }
+                    const tx = old.transaction(['settings']);
+                    const req2 = tx.objectStore('settings').get('myId');
+                    req2.onsuccess = () => { old.close(); req2.result ? resolve(req2.result.value) : reject(); };
+                    req2.onerror = () => { old.close(); reject(); };
+                };
+            });
+            if (id) return id;
+        } catch (e) { /* DB مش موجود، كمّل */ }
+    }
+    return null;
+}
+
+async function getMyId() {
+    return new Promise(async (resolve) => {
+        const tx = db.transaction(['settings'], 'readwrite');
+        const s = tx.objectStore('settings');
+        const r = s.get('myId');
+        r.onsuccess = async () => {
+            if (r.result) {
+                resolve(r.result.value);
+            } else {
+                // حاول تجيب ID قديم من الـ DBs الأصلية
+                const oldId = await migrateOldId();
+                if (oldId) {
+                    const tx2 = db.transaction(['settings'], 'readwrite');
+                    tx2.objectStore('settings').put({ key: 'myId', value: oldId });
+                    resolve(oldId);
+                } else {
+                    // لازم يدخل رقم تلفونه
+                    resolve(null);
+                }
+            }
+        };
+    });
+}
+
+// ══════════════════════════════════════════════
+//  PEER INIT - single peer for both chat & video
+// ══════════════════════════════════════════════
+async function initPeer(forcedId) {
+    const savedId = forcedId || await getMyId();
+
+    if (!savedId) {
+        // أظهر شاشة إدخال رقم التلفون
+        document.getElementById('phoneModal').style.display = 'flex';
+        return;
+    }
+
+    // أخبي شاشة التسجيل لو كانت ظاهرة
+    document.getElementById('phoneModal').style.display = 'none';
+
+    myId = savedId;
+    document.getElementById('myId').textContent = myId;
+
+    peer = new Peer(myId, {
+        config: {
+            iceServers: [
+                { urls: 'stun:stun.l.google.com:19302' },
+                { urls: 'stun:stun1.l.google.com:19302' },
+                { urls: 'stun:stun2.l.google.com:19302' },
+                { urls: 'stun:stun3.l.google.com:19302' },
+            ]
+        },
+        debug: 0
+    });
+
+    peer.on('open', (id) => {
+        myId = id;
+        document.getElementById('myId').textContent = id;
+        setStatus('online', 'متصل بالشبكة');
+        loadChats();
+        loadCalls();
+    });
+
+    // Incoming data connection (chat)
+    peer.on('connection', (conn) => {
+        setupChatConnection(conn);
+        saveChat(conn.peer, '');
+        loadChats();
+    });
+
+    // Incoming video call
+    peer.on('call', (call) => {
+        incomingCall = call;
+        document.getElementById('callerDisplay').textContent = call.peer;
+        document.getElementById('incomingModal').classList.add('active');
+    });
+
+    peer.on('error', (err) => {
+        if (err.type === 'unavailable-id') {
+            setStatus('error', '⚠️ الرقم مستخدم بالفعل على جهاز آخر');
+            showToast('⚠️ هذا الرقم متصل بالفعل من جهاز آخر');
+        } else {
+            setStatus('error', 'خطأ: ' + err.type);
+        }
+    });
+
+    peer.on('disconnected', () => {
+        setStatus('error', 'انقطع الاتصال - جاري إعادة...');
+        setTimeout(() => peer.reconnect(), 1000);
+    });
+}
+
+// ══════════════════════════════════════════════
+//  CHAT
+// ══════════════════════════════════════════════
+function setupChatConnection(conn) {
+    chatConnections[conn.peer] = conn;
+
+    conn.on('open', () => {
+        setStatus('online', 'متصل بـ ' + conn.peer);
+    });
+
+    conn.on('data', async (data) => {
+        if (data.type === 'file') {
+            await saveMessage(conn.peer, data.name, 'received', data);
+            if (currentChat === conn.peer) addMsgToUI(data.name, 'received', Date.now(), data);
+        } else {
+            await saveMessage(conn.peer, data, 'received');
+            if (currentChat === conn.peer) addMsgToUI(data, 'received', Date.now());
+        }
+        await saveChat(conn.peer, typeof data === 'string' ? data : '📎 ملف');
+        loadChats();
+    });
+
+    conn.on('close', () => { delete chatConnections[conn.peer]; loadChats(); });
+}
+
+async function connectToPeer() {
+    const peerId = document.getElementById('chatConnectInput').value.trim();
+    if (!peerId) { showToast('⚠️ أدخل المعرّف'); return; }
+    if (peerId === myId) { showToast('⚠️ لا يمكنك الاتصال بنفسك'); return; }
+    if (chatConnections[peerId]) { openChat(peerId); return; }
+
+    setStatus('', 'جاري الاتصال بـ ' + peerId + '...');
+    const conn = peer.connect(peerId);
+    setupChatConnection(conn);
+    await saveChat(peerId, '');
+    document.getElementById('chatConnectInput').value = '';
+    loadChats();
+    openChat(peerId);
+}
+
+async function openChat(chatId) {
+    currentChat = chatId;
+
+    // اجيب الاسم المحفوظ
+    const getName = () => new Promise(resolve => {
+        const tx = db.transaction(['chats']);
+        const r = tx.objectStore('chats').get(chatId);
+        r.onsuccess = () => resolve(r.result?.name || chatId);
+    });
+    const displayName = await getName();
+
+    const headerText = document.getElementById('chatHeaderText');
+    if (headerText) headerText.textContent = '💬 ' + displayName;
+    else document.getElementById('chatHeader').textContent = '💬 ' + displayName;
+
+    const msgInput = document.getElementById('messageInput');
+    msgInput.disabled = false;
+    document.getElementById('sendBtn').disabled = false;
+    document.getElementById('fileBtn').disabled = false;
+
+    // Close sidebar on mobile after selecting chat
+    closeSidebars();
+
+    const msgs = await loadMessages(chatId);
+    const area = document.getElementById('messagesArea');
+    area.innerHTML = '';
+
+    if (msgs.length === 0) {
+        area.innerHTML = '<div class="system-msg">ابدأ المحادثة 💬</div>';
+    } else {
+        msgs.forEach(m => addMsgToUI(m.text, m.type, m.timestamp, m.fileData));
+    }
+
+    document.querySelectorAll('#chatsList .list-item').forEach(i => i.classList.remove('active'));
+    const el = document.querySelector(`[data-chat="${chatId}"]`);
+    if (el) el.classList.add('active');
+
+    // فتح الكيبورد على الموبايل
+    setTimeout(() => msgInput.focus(), 300);
+}
+
+async function sendMessage() {
+    const input = document.getElementById('messageInput');
+    const text = input.value.trim();
+    if (!text || !currentChat) return;
+
+    if (chatConnections[currentChat] && chatConnections[currentChat].open) {
+        chatConnections[currentChat].send(text);
+        await saveMessage(currentChat, text, 'sent');
+        await saveChat(currentChat, text);
+        addMsgToUI(text, 'sent', Date.now());
+        input.value = '';
+        loadChats();
+    } else {
+        showToast('⚠️ غير متصل! اضغط اتصال مرة أخرى');
+    }
+}
+
+async function sendFile() {
+    const fileInput = document.getElementById('fileInput');
+    const file = fileInput.files[0];
+    if (!file || !currentChat) return;
+    if (file.size > 5 * 1024 * 1024) { showToast('⚠️ الملف كبير! الحد 5MB'); return; }
+
+    const reader = new FileReader();
+    reader.onload = async (e) => {
+        const fd = { type: 'file', name: file.name, size: file.size, content: e.target.result };
+        if (chatConnections[currentChat] && chatConnections[currentChat].open) {
+            chatConnections[currentChat].send(fd);
+            await saveMessage(currentChat, file.name, 'sent', fd);
+            await saveChat(currentChat, '📎 ' + file.name);
+            addMsgToUI(file.name, 'sent', Date.now(), fd);
+            loadChats();
+        }
+    };
+    reader.readAsDataURL(file);
+    fileInput.value = '';
+}
+
+function addMsgToUI(text, type, ts, fileData = null) {
+    const area = document.getElementById('messagesArea');
+    const empties = area.querySelectorAll('.empty-chat, .system-msg');
+    // Keep system-msg if it's the first start message
+    if (area.querySelector('.empty-chat')) area.innerHTML = '';
+
+    const div = document.createElement('div');
+    div.className = 'message ' + type;
+
+    const time = new Date(ts).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+    let content = '';
+
+    if (fileData) {
+        const sizeKB = (fileData.size / 1024).toFixed(1);
+        content = `<div class="file-attach" onclick='downloadFile(${JSON.stringify(fileData).replace(/'/g, "&apos;")})'>
+            <div class="file-icon">📄</div>
+            <div><div class="file-name">${fileData.name}</div><div class="file-size">${sizeKB} KB</div></div>
+            <div>⬇️</div>
+        </div>`;
+    } else {
+        content = `<div>${text}</div>`;
+    }
+
+    div.innerHTML = `<div class="bubble">${content}<div class="msg-time">${time}</div></div>`;
+    area.appendChild(div);
+    area.scrollTop = area.scrollHeight;
+}
+
+function downloadFile(fd) {
+    const a = document.createElement('a');
+    a.href = fd.content;
+    a.download = fd.name;
+    a.click();
+}
+
+async function saveMessage(chatId, text, type, fileData = null) {
+    const tx = db.transaction(['messages'], 'readwrite');
+    await tx.objectStore('messages').add({ chatId, text, type, fileData, timestamp: Date.now() });
+}
+
+async function loadMessages(chatId) {
+    return new Promise((resolve) => {
+        const tx = db.transaction(['messages']);
+        const idx = tx.objectStore('messages').index('chatId');
+        const r = idx.getAll(chatId);
+        r.onsuccess = () => resolve(r.result || []);
+    });
+}
+
+async function renameChat(chatId) {
+    const tx = db.transaction(['chats']);
+    const r = tx.objectStore('chats').get(chatId);
+    r.onsuccess = () => {
+        const current = r.result;
+        const currentName = current?.name || chatId;
+        // استخدم modal بدل prompt عشان الموبايل
+        showRenameModal(chatId, currentName);
+    };
+}
+
+function showRenameModal(chatId, currentName) {
+    // أنشئ modal لو مش موجود
+    let modal = document.getElementById('renameModal');
+    if (!modal) {
+        modal = document.createElement('div');
+        modal.id = 'renameModal';
+        modal.style.cssText = `
+            position:fixed; top:0; left:0; width:100%; height:100%;
+            background:rgba(0,0,0,0.7); z-index:3000;
+            display:flex; align-items:center; justify-content:center;
+            backdrop-filter:blur(6px);
+        `;
+        modal.innerHTML = `
+            <div style="background:linear-gradient(145deg,#080e1f,#0d1635);border:1px solid rgba(59,130,246,0.5);border-radius:20px;padding:32px 28px;width:90%;max-width:380px;text-align:center;">
+                <div style="font-size:28px;margin-bottom:12px;">✏️</div>
+                <h3 style="color:#e8f0ff;font-size:18px;margin-bottom:8px;">تغيير اسم المحادثة</h3>
+                <p style="color:#94afd4;font-size:13px;margin-bottom:20px;">الاسم يظهر عندك بس، مش عند الطرف الآخر</p>
+                <input id="renameInput" type="text" inputmode="text"
+                    style="width:100%;background:rgba(5,8,16,0.8);border:1.5px solid rgba(59,130,246,0.5);border-radius:12px;padding:12px 16px;font-size:16px;font-family:'Cairo',sans-serif;color:#e8f0ff;outline:none;margin-bottom:16px;box-sizing:border-box;text-align:center;"
+                    placeholder="اسم المحادثة...">
+                <div style="display:flex;gap:10px;">
+                    <button onclick="closeRenameModal()" style="flex:1;padding:13px;background:transparent;border:1px solid rgba(59,130,246,0.3);border-radius:12px;color:#94afd4;font-family:'Cairo',sans-serif;font-size:14px;cursor:pointer;">إلغاء</button>
+                    <button onclick="confirmRename()" style="flex:1;padding:13px;background:linear-gradient(135deg,#0f2057,#1a3a8f);border:1px solid rgba(59,130,246,0.5);border-radius:12px;color:white;font-family:'Cairo',sans-serif;font-size:14px;font-weight:700;cursor:pointer;">حفظ ✓</button>
+                </div>
+            </div>`;
+        document.body.appendChild(modal);
+    }
+    modal.dataset.chatId = chatId;
+    modal.style.display = 'flex';
+    const inp = document.getElementById('renameInput');
+    inp.value = currentName === chatId ? '' : currentName;
+    // تأخير بسيط عشان الكيبورد يطلع صح على الموبايل
+    setTimeout(() => inp.focus(), 100);
+
+    inp.onkeypress = (e) => { if (e.key === 'Enter') confirmRename(); };
+}
+
+function closeRenameModal() {
+    const m = document.getElementById('renameModal');
+    if (m) m.style.display = 'none';
+}
+
+async function confirmRename() {
+    const modal = document.getElementById('renameModal');
+    const chatId = modal.dataset.chatId;
+    const newName = document.getElementById('renameInput').value.trim();
+    closeRenameModal();
+    if (!newName) return;
+
+    const tx = db.transaction(['chats'], 'readwrite');
+    const store = tx.objectStore('chats');
+    const r = store.get(chatId);
+    r.onsuccess = () => {
+        const rec = r.result || { id: chatId, lastMessage: '', timestamp: Date.now() };
+        rec.name = newName;
+        store.put(rec);
+        loadChats();
+        // لو المحادثة دي مفتوحة حالياً، حدّث الهيدر
+        if (currentChat === chatId) {
+            const h = document.getElementById('chatHeaderText');
+            if (h) h.textContent = '💬 ' + newName;
+        }
+        showToast('✅ تم تغيير الاسم إلى: ' + newName);
+    };
+}
+
+async function saveChat(chatId, lastMsg) {
+    return new Promise((resolve) => {
+        const tx = db.transaction(['chats'], 'readwrite');
+        const store = tx.objectStore('chats');
+        // اجيب السجل الحالي عشان ما نمسحش الاسم
+        const r = store.get(chatId);
+        r.onsuccess = () => {
+            const existing = r.result || {};
+            store.put({ ...existing, id: chatId, lastMessage: lastMsg, timestamp: Date.now() });
+            tx.oncomplete = resolve;
+        };
+    });
+}
+
+async function loadChats() {
+    return new Promise((resolve) => {
+        const tx = db.transaction(['chats']);
+        const r = tx.objectStore('chats').getAll();
+        r.onsuccess = () => {
+            displayChats(r.result || []);
+            resolve(r.result || []);
+        };
+    });
+}
+
+function displayChats(chats) {
+    const container = document.getElementById('chatsList');
+    if (chats.length === 0) {
+        container.innerHTML = '<div class="empty-list">لا توجد محادثات</div>';
+        return;
+    }
+    container.innerHTML = chats.map(c => {
+        const online = chatConnections[c.id] && chatConnections[c.id].open;
+        const displayName = c.name || c.id;
+        return `<div class="list-item ${currentChat === c.id ? 'active' : ''}" data-chat="${c.id}">
+            <div class="item-row" onclick="openChat('${c.id}')">
+                <div>
+                    <div class="item-name">${online ? '🟢' : '⚫'} ${displayName}</div>
+                    <div class="item-sub">${c.lastMessage || 'بدء محادثة'}</div>
+                </div>
+            </div>
+        </div>`;
+    }).join('');
+
+    // Long press لفتح مودال التسمية
+    container.querySelectorAll('.list-item').forEach(el => {
+        let pressTimer = null;
+        let didLongPress = false;
+
+        const startPress = () => {
+            didLongPress = false;
+            el.classList.add('long-press-active');
+            pressTimer = setTimeout(() => {
+                didLongPress = true;
+                el.classList.remove('long-press-active');
+                const id = el.dataset.chat;
+                if (id) renameChat(id);
+            }, 600);
+        };
+
+        const cancelPress = () => {
+            clearTimeout(pressTimer);
+            el.classList.remove('long-press-active');
+        };
+
+        // Desktop
+        el.addEventListener('mousedown', startPress);
+        el.addEventListener('mouseup', cancelPress);
+        el.addEventListener('mouseleave', cancelPress);
+
+        // Mobile
+        el.addEventListener('touchstart', (e) => { startPress(); }, { passive: true });
+        el.addEventListener('touchend', (e) => {
+            cancelPress();
+            if (!didLongPress) {
+                e.preventDefault();
+                const id = el.dataset.chat;
+                if (id) openChat(id);
+            }
+        }, { passive: false });
+        el.addEventListener('touchcancel', cancelPress);
+    });
+}
+
+// ══════════════════════════════════════════════
+//  VIDEO CALL
+// ══════════════════════════════════════════════
+async function startCall() {
+    const peerId = document.getElementById('videoConnectInput').value.trim();
+    if (!peerId) { showToast('⚠️ أدخل المعرّف'); return; }
+    if (peerId === myId) { showToast('⚠️ لا يمكنك الاتصال بنفسك'); return; }
+    if (currentCall) { showToast('⚠️ يوجد مكالمة نشطة'); return; }
+
+    try {
+        setStatus('', 'جاري طلب الكاميرا والميكروفون...');
+        localStream = await navigator.mediaDevices.getUserMedia({
+            video: { width: { ideal: 1280 }, height: { ideal: 720 } },
+            audio: true
+        });
+        document.getElementById('localVideo').srcObject = localStream;
+        document.getElementById('localVideoWrap').style.display = 'block';
+        document.getElementById('videoControls').style.display = 'flex';
+
+        setStatus('', 'جاري الاتصال بـ ' + peerId + '...');
+        currentCall = peer.call(peerId, localStream);
+        setupCallEvents(currentCall, peerId);
+
+        await saveCallRecord(peerId);
+        document.getElementById('videoConnectInput').value = '';
+        loadCalls();
+    } catch (err) {
+        setStatus('error', 'فشل الوصول للكاميرا');
+        showToast('❌ تأكد من منح إذن الكاميرا والميكروفون');
+    }
+}
+
+async function acceptCall() {
+    document.getElementById('incomingModal').classList.remove('active');
+    try {
+        setStatus('', 'جاري قبول المكالمة...');
+        localStream = await navigator.mediaDevices.getUserMedia({
+            video: { width: { ideal: 1280 }, height: { ideal: 720 } },
+            audio: true
+        });
+        document.getElementById('localVideo').srcObject = localStream;
+        document.getElementById('localVideoWrap').style.display = 'block';
+        document.getElementById('videoControls').style.display = 'flex';
+
+        incomingCall.answer(localStream);
+        currentCall = incomingCall;
+        setupCallEvents(currentCall, incomingCall.peer);
+
+        await saveCallRecord(incomingCall.peer);
+        loadCalls();
+    } catch (err) {
+        showToast('❌ خطأ في قبول المكالمة');
+    }
+}
+
+function rejectCall() {
+    document.getElementById('incomingModal').classList.remove('active');
+    if (incomingCall) { incomingCall.close(); incomingCall = null; }
+}
+
+function setupCallEvents(call, peerId) {
+    calls[peerId] = call;
+
+    call.on('stream', (remoteStream) => {
+        document.getElementById('remoteVideo').srcObject = remoteStream;
+        document.getElementById('remoteVideo').style.display = 'block';
+        document.getElementById('emptyVideoState').style.display = 'none';
+        document.getElementById('remoteLabel').style.display = 'block';
+        setStatus('online', 'مكالمة نشطة مع ' + peerId);
+    });
+
+    call.on('close', endCall);
+    call.on('error', () => setStatus('error', 'خطأ في المكالمة'));
+}
+
+function endCall() {
+    if (currentCall) { currentCall.close(); currentCall = null; }
+    if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+
+    document.getElementById('localVideo').srcObject = null;
+    document.getElementById('remoteVideo').srcObject = null;
+    document.getElementById('localVideoWrap').style.display = 'none';
+    document.getElementById('videoControls').style.display = 'none';
+    document.getElementById('remoteVideo').style.display = 'none';
+    document.getElementById('remoteLabel').style.display = 'none';
+    document.getElementById('emptyVideoState').style.display = 'flex';
+
+    isMicMuted = false; isCamOff = false;
+    updateCallBtns();
+    setStatus('online', 'متصل بالشبكة');
+}
+
+function toggleMic() {
+    if (!localStream) return;
+    const track = localStream.getAudioTracks()[0];
+    if (track) { isMicMuted = !isMicMuted; track.enabled = !isMicMuted; updateCallBtns(); }
+}
+
+function toggleCam() {
+    if (!localStream) return;
+    const track = localStream.getVideoTracks()[0];
+    if (track) { isCamOff = !isCamOff; track.enabled = !isCamOff; updateCallBtns(); }
+}
+
+function updateCallBtns() {
+    const m = document.getElementById('micBtn');
+    const c = document.getElementById('camBtn');
+    m.className = 'ctrl-btn mic' + (isMicMuted ? ' muted' : '');
+    m.textContent = isMicMuted ? '🔇' : '🎤';
+    c.className = 'ctrl-btn cam' + (isCamOff ? ' off' : '');
+    c.textContent = isCamOff ? '📵' : '📹';
+}
+
+async function saveCallRecord(peerId) {
+    const tx = db.transaction(['calls'], 'readwrite');
+    await tx.objectStore('calls').put({ id: peerId, timestamp: Date.now() });
+}
+
+async function loadCalls() {
+    return new Promise((resolve) => {
+        const tx = db.transaction(['calls']);
+        const r = tx.objectStore('calls').getAll();
+        r.onsuccess = () => { displayCalls(r.result || []); resolve(r.result || []); };
+    });
+}
+
+function displayCalls(list) {
+    const c = document.getElementById('callsList');
+    if (list.length === 0) { c.innerHTML = '<div class="empty-list">لا توجد مكالمات</div>'; return; }
+    c.innerHTML = list.map(call => {
+        const active = currentCall && currentCall.peer === call.id;
+        return `<div class="list-item ${active ? 'active calling' : ''}" onclick="quickCall('${call.id}')">
+            <div class="item-name">📞 ${call.id}</div>
+            <div class="item-sub">${active ? 'نشط الآن' : 'اضغط للاتصال'}</div>
+        </div>`;
+    }).join('');
+}
+
+function quickCall(peerId) {
+    if (currentCall) { showToast('⚠️ يوجد مكالمة نشطة'); return; }
+    closeSidebars();
+    document.getElementById('videoConnectInput').value = peerId;
+    startCall();
+}
+
+// ══════════════════════════════════════════════
+//  MOBILE HELPERS
+// ══════════════════════════════════════════════
+function isMobile() { return window.innerWidth <= 640; }
+
+function showChatList() {
+    if (!isMobile()) return;
+    document.getElementById('chatSidebar').classList.add('open');
+    document.getElementById('sidebarOverlay').classList.add('active');
+}
+
+function showVideoList() {
+    if (!isMobile()) return;
+    document.getElementById('videoSidebar').classList.add('open');
+    document.getElementById('sidebarOverlay').classList.add('active');
+}
+
+function closeSidebars() {
+    document.getElementById('chatSidebar').classList.remove('open');
+    document.getElementById('videoSidebar').classList.remove('open');
+    document.getElementById('sidebarOverlay').classList.remove('active');
+}
+
+function startCallMobile() {
+    const val = document.getElementById('mobileVideoInput').value.trim();
+    if (val) document.getElementById('videoConnectInput').value = val;
+    startCall();
+}
+
+function connectToPeerMobile() {
+    const val = document.getElementById('mobileChatInput').value.trim();
+    if (val) document.getElementById('chatConnectInput').value = val;
+    connectToPeer();
+    document.getElementById('mobileChatInput').value = '';
+}
+
+function handleResize() {
+    const mobile = isMobile();
+    const mbar = document.getElementById('mobileVideoBar');
+    if (mbar) mbar.style.display = mobile ? 'block' : 'none';
+    if (!mobile) closeSidebars();
+}
+
+window.addEventListener('resize', handleResize);
+
+// ══════════════════════════════════════════════
+//  KEYBOARD SHORTCUTS
+// ══════════════════════════════════════════════
+document.getElementById('messageInput').addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') sendMessage();
+});
+
+// Phone modal keyboard support
+document.addEventListener('DOMContentLoaded', () => {
+    const pi = document.getElementById('phoneInput');
+    if (pi) pi.addEventListener('keypress', (e) => { if (e.key === 'Enter') phoneNext(); });
+});
+
+document.getElementById('chatConnectInput').addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') connectToPeer();
+});
+
+document.getElementById('videoConnectInput').addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') startCall();
+});
+
+document.getElementById('mobileChatInput').addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') connectToPeerMobile();
+});
+
+document.getElementById('mobileVideoInput').addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') startCallMobile();
+});
+
+// ══════════════════════════════════════════════
+//  BOOT
+// ══════════════════════════════════════════════
+window.onload = async () => {
+    await initDB();
+    await initPeer();
+    handleResize();
+};
+</script>
+</body>
+</html>
